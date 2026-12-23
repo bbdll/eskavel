@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Eskavel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath fill='%23fff' d='M7 1h2v2H7zm-1 3h4v1H6zm-1 2h6v6H5zm1 7h4v1H6zm1 2h2v1H7z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/eskavel.css">
+</head>
+<body>
+  <a class="skip" href="#view">Skip to canvas</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
+          <rect width="16" height="16" fill="#000"/>
+          <path fill="#fff" d="M7 1h2v2H7zm-1 3h4v1H6zm-1 2h6v6H5zm1 7h4v1H6zm1 2h2v1H7z"/>
+        </svg>
+        <span class="brand-name" translate="no">Eskavel</span>
+      </div>
+      <div class="top-group">
+        <button class="btn" type="button" id="btn-new">New</button>
+        <button class="btn" type="button" id="btn-open">Open</button>
+        <button class="btn" type="button" id="btn-save">Save</button>
+        <button class="btn" type="button" id="btn-import">Import</button>
+        <button class="btn" type="button" id="btn-export">PNG</button>
+        <button class="btn" type="button" id="btn-sheet">Sheet</button>
+      </div>
+      <div class="top-spacer"></div>
+      <div class="meta" aria-live="polite">
+        <span id="meta-size">32×32</span>
+        <span id="meta-zoom">1600%</span>
+      </div>
+      <button class="btn" type="button" id="btn-keys">Keys</button>
+      <input id="file-open" class="sr-only" type="file" accept="application/json,.json">
+      <input id="file-import" class="sr-only" type="file" accept="image/png,image/*">
+    </header>
+
+    <div class="workspace">
+      <nav class="tools" aria-label="Tools">
+        <button class="tool" type="button" data-tool="pencil" aria-pressed="true" aria-label="Pencil" title="Pencil (B)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l1-4 7-7 3 3-7 7-4 1z"/><path d="M10 3l3 3"/></svg>
+        </button>
+        <button class="tool" type="button" data-tool="eraser" aria-pressed="false" aria-label="Eraser" title="Eraser (E)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5-3 3H6z"/><path d="M3 13h10"/></svg>
+        </button>
+        <button class="tool" type="button" data-tool="line" aria-pressed="false" aria-label="Line" title="Line (L)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13L13 3"/></svg>
+        </button>
+        <button class="tool" type="button" data-tool="rect" aria-pressed="false" aria-label="Rectangle" title="Rectangle (R)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="4" width="10" height="8"/></svg>
+        </button>
+        <button class="tool" type="button" data-tool="ellipse" aria-pressed="false" aria-label="Ellipse" title="Ellipse (O)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="8" rx="5" ry="4"/></svg>
+        </button>
+        <button class="tool" type="button" data-tool="fill" aria-pressed="false" aria-label="Fill" title="Fill (G)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 9l5-5 4 4-5 5H4z"/><path d="M12 12c0 1.2.8 2 2 2"/></svg>
+        </button>
+        <button class="tool" type="button" data-tool="picker" aria-pressed="false" aria-label="Colour picker" title="Picker (I)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3l3 3-6 6H4v-3z"/><path d="M9 4l3 3"/></svg>
+        </button>
+        <button class="tool" type="button" data-tool="select" aria-pressed="false" aria-label="Select and move" title="Select (M)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h3M3 3v3M13 3h-3M13 3v3M3 13h3M3 13v-3M13 13h-3M13 13v-3"/></svg>
+        </button>
+        <div class="tool-split" aria-hidden="true"></div>
+        <button class="tool" type="button" id="btn-sym-h" aria-pressed="false" aria-label="Mirror horizontal" title="Mirror horizontal (H)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12"/><path d="M3 5l3 3-3 3"/><path d="M13 5l-3 3 3 3"/></svg>
+        </button>
+        <button class="tool" type="button" id="btn-sym-v" aria-pressed="false" aria-label="Mirror vertical" title="Mirror vertical (V)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path d="M5 3l3 3 3-3"/><path d="M5 13l3-3 3 3"/></svg>
+        </button>
+        <button class="tool" type="button" id="btn-perfect" aria-pressed="true" aria-label="Pixel-perfect stroke" title="Pixel-perfect (P)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h4V8h4V4h2"/></svg>
+        </button>
+        <button class="tool" type="button" id="btn-filled" aria-pressed="false" aria-label="Filled shapes" title="Filled shapes (F)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="4" width="10" height="8" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </nav>
+
+      <main class="stage" id="stage">
+        <div class="stage-grid-fade" aria-hidden="true"></div>
+        <span class="reg reg-tl" aria-hidden="true"></span>
+        <span class="reg reg-tr" aria-hidden="true"></span>
+        <span class="reg reg-bl" aria-hidden="true"></span>
+        <span class="reg reg-br" aria-hidden="true"></span>
+        <div class="viewport" id="viewport">
+          <div class="canvas-stack" id="stack">
+            <div class="checker" id="checker"></div>
+            <canvas id="view" width="32" height="32" tabindex="0" aria-label="Pixel canvas"></canvas>
+            <canvas id="grid" width="32" height="32" aria-hidden="true"></canvas>
+            <canvas id="overlay" width="32" height="32" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="status" id="status">
+          <span id="st-xy">x 00  y 00</span>
+          <span id="st-tool">Pencil</span>
+          <span id="st-hist">undo 0/40</span>
+        </div>
+      </main>
+
+      <aside class="side">
+        <section class="panel" aria-labelledby="layers-title">
+          <div class="panel-h">
+            <h2 id="layers-title">Layers</h2>
+            <div class="panel-actions">
+              <button class="icon-btn" type="button" id="layer-add" aria-label="Add layer">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+              </button>
+              <button class="icon-btn" type="button" id="layer-up" aria-label="Move layer up">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+              </button>
+              <button class="icon-btn" type="button" id="layer-down" aria-label="Move layer down">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </button>
+              <button class="icon-btn" type="button" id="layer-merge" aria-label="Merge down">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4h8v3H4zM4 9h8v3H4z"/></svg>
+              </button>
+              <button class="icon-btn" type="button" id="layer-del" aria-label="Delete layer">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 5h8M6 5V3h4v2M6 7v5M10 7v5M5 5l1 8h4l1-8"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="layer-list" id="layer-list" role="listbox" aria-label="Layers"></div>
+          <div class="layer-ops">
+            <label for="layer-opacity">Opacity</label>
+            <span class="meta" id="layer-opacity-val">100</span>
+            <input id="layer-opacity" type="range" min="0" max="100" value="100">
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="palette-title">
+          <div class="panel-h">
+            <h2 id="palette-title">Palette</h2>
+            <div class="panel-actions">
+              <button class="icon-btn" type="button" id="pal-add" aria-label="Add colour">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+              </button>
+              <button class="icon-btn" type="button" id="pal-del" aria-label="Remove colour">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8"/></svg>
+              </button>
+              <button class="icon-btn" type="button" id="pal-from" aria-label="Palette from image">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="4" width="10" height="8"/><path d="M3 10l3-3 2 2 2-2 3 3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="palette-tools">
+            <label class="sr-only" for="pal-builtin">Built-in palette</label>
+            <select id="pal-builtin">
+              <option value="ink">Ink 1-bit</option>
+              <option value="ash">Ash 4-shade</option>
+              <option value="ember">Ember colour</option>
+            </select>
+          </div>
+          <div class="palette-grid" id="palette-grid" role="listbox" aria-label="Colours"></div>
+          <div class="color-row">
+            <label class="sr-only" for="color-native">Current colour</label>
+            <input id="color-native" type="color" value="#ffffff">
+            <label class="sr-only" for="color-hex">Hex colour</label>
+            <input id="color-hex" type="text" value="#ffffff" maxlength="7" spellcheck="false" autocomplete="off">
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="timeline">
+      <div class="frames" id="frames" role="listbox" aria-label="Frames"></div>
+      <div class="time-controls">
+        <button class="icon-btn" type="button" id="frame-add" aria-label="Add frame">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="frame-dup" aria-label="Duplicate frame">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="7" height="7"/><path d="M4 11V4h7"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="frame-left" aria-label="Move frame left">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 4L6 8l4 4"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="frame-right" aria-label="Move frame right">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="frame-del" aria-label="Delete frame">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 5h8M6 5V3h4v2M6 7v5M10 7v5M5 5l1 8h4l1-8"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="btn-onion" aria-pressed="false" aria-label="Onion skin">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="2"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="btn-grid" aria-pressed="true" aria-label="Pixel grid">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10v10H3zM3 8h10M8 3v10"/></svg>
+        </button>
+        <button class="icon-btn" type="button" id="btn-play" aria-pressed="false" aria-label="Play">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z"/></svg>
+        </button>
+        <label>FPS <input id="fps" type="number" min="1" max="24" value="8"></label>
+        <label class="check"><input id="loop" type="checkbox" checked> Loop</label>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="dlg-new">
+    <form method="dialog">
+      <div class="dialog-h">New canvas</div>
+      <div class="dialog-b">
+        <div class="preset-row">
+          <button class="btn" type="button" data-preset="16">16×16</button>
+          <button class="btn" type="button" data-preset="32">32×32</button>
+          <button class="btn" type="button" data-preset="64">64×64</button>
+        </div>
+        <div class="field">
+          <label for="new-w">Width</label>
+          <input id="new-w" type="number" min="1" max="256" value="32">
+        </div>
+        <div class="field">
+          <label for="new-h">Height</label>
+          <input id="new-h" type="number" min="1" max="256" value="32">
+        </div>
+      </div>
+      <div class="dialog-f">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn" id="new-create" value="ok">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-export">
+    <form method="dialog">
+      <div class="dialog-h">Export PNG</div>
+      <div class="dialog-b">
+        <div class="field">
+          <label for="export-scale">Scale</label>
+          <select id="export-scale">
+            <option>1</option>
+            <option selected>4</option>
+            <option>8</option>
+            <option>16</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-f">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn" id="export-go" value="ok">Export</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-sheet">
+    <form method="dialog">
+      <div class="dialog-h">Export sprite sheet</div>
+      <div class="dialog-b">
+        <div class="field">
+          <label for="sheet-layout">Layout</label>
+          <select id="sheet-layout">
+            <option value="h">Horizontal</option>
+            <option value="grid">Grid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sheet-cols">Columns</label>
+          <input id="sheet-cols" type="number" min="1" max="64" value="4">
+        </div>
+        <div class="field">
+          <label for="sheet-scale">Scale</label>
+          <select id="sheet-scale">
+            <option>1</option>
+            <option selected>2</option>
+            <option>4</option>
+            <option>8</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-f">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn" id="sheet-go" value="ok">Export</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-keys" class="shortcuts">
+    <form method="dialog">
+      <div class="dialog-h">Shortcuts</div>
+      <div class="dialog-b">
+        <table>
+          <tbody>
+            <tr><td>Pencil</td><td>B</td></tr>
+            <tr><td>Eraser</td><td>E</td></tr>
+            <tr><td>Line</td><td>L</td></tr>
+            <tr><td>Rectangle</td><td>R</td></tr>
+            <tr><td>Ellipse</td><td>O</td></tr>
+            <tr><td>Fill</td><td>G</td></tr>
+            <tr><td>Colour picker</td><td>I</td></tr>
+            <tr><td>Select / move</td><td>M</td></tr>
+            <tr><td>Mirror horizontal</td><td>H</td></tr>
+            <tr><td>Mirror vertical</td><td>V</td></tr>
+            <tr><td>Pixel-perfect</td><td>P</td></tr>
+            <tr><td>Filled shapes</td><td>F</td></tr>
+            <tr><td>Undo / redo</td><td>Ctrl+Z / Ctrl+Shift+Z</td></tr>
+            <tr><td>Save project</td><td>Ctrl+S</td></tr>
+            <tr><td>Zoom</td><td>Wheel, + / −</td></tr>
+            <tr><td>Pan</td><td>Space+drag, middle mouse</td></tr>
+            <tr><td>Play</td><td>Enter</td></tr>
+            <tr><td>Onion skin</td><td>Shift+O</td></tr>
+            <tr><td>Previous / next frame</td><td>, / .</td></tr>
+            <tr><td>Shortcuts</td><td>?</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dialog-f">
+        <button class="btn" value="ok">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <pre id="selftest-report" hidden></pre>
+
+  <script src="js/raster.js"></script>
+  <script src="js/sample.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/selftest.js"></script>
+</body>
+</html>
